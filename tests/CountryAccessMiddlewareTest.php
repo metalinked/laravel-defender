@@ -173,4 +173,34 @@ class CountryAccessMiddlewareTest extends TestCase {
 
         Http::assertNothingSent();
     }
+
+    public function test_internetdata_provider_sends_the_key_in_a_header(): void {
+        config([
+            'defender.country_access.mode' => 'allow',
+            'defender.country_access.countries' => ['ES'],
+            'defender.geo.provider' => 'internetdata',
+            'defender.geo.internetdata_key' => 'test-key',
+        ]);
+
+        Http::fake(['https://api.internetdata.io/*' => Http::response(['ip' => '8.8.8.8', 'location' => ['country' => 'US']], 200)]);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '8.8.8.8'])->post('/test-country')->assertStatus(403);
+
+        Http::assertSent(fn ($request) => $request->url() === 'https://api.internetdata.io/8.8.8.8'
+            && $request->hasHeader('Authorization', 'Bearer test-key'));
+    }
+
+    public function test_internetdata_error_lets_the_visitor_through(): void {
+        config([
+            'defender.country_access.mode' => 'allow',
+            'defender.country_access.countries' => ['ES'],
+            'defender.geo.provider' => 'internetdata',
+        ]);
+
+        Http::fake(['https://api.internetdata.io/*' => Http::response(['error' => 'quota exceeded'], 429)]);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '8.8.8.8'])->post('/test-country')->assertStatus(200);
+
+        Http::assertSent(fn ($request) => ! $request->hasHeader('Authorization'));
+    }
 }

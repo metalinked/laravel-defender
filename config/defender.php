@@ -61,10 +61,11 @@ return [
     // Geolocation provider, used by country_access and to enrich logs.
     // Private and reserved IPs are never looked up.
     'geo' => [
-        'provider' => env('DEFENDER_GEO_PROVIDER', 'ip-api'), // 'ip-api', 'ipinfo', 'ipgeolocation'
+        'provider' => env('DEFENDER_GEO_PROVIDER', 'ip-api'), // 'ip-api', 'ipinfo', 'ipgeolocation', 'internetdata'
         'cache_minutes' => 60,
         'ipinfo_token' => env('IPINFO_TOKEN'),
         'ipgeolocation_key' => env('IPGEOLOCATION_KEY'),
+        'internetdata_key' => env('INTERNETDATA_API_KEY'),
     ],
 
     // AbuseIPDB score lookup. Only queried for requests already flagged as

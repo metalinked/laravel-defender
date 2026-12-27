@@ -11,7 +11,7 @@ class GeoService {
      * Get country code from IP address using the configured geolocation provider.
      *
      * @param string $ip The IP address to check
-     * @param string|null $provider Optional provider override (ip-api, ipinfo, ipgeolocation)
+     * @param string|null $provider Optional provider override (ip-api, ipinfo, ipgeolocation, internetdata)
      * @return string|null Country code or null if not available
      */
     public static function getCountryCode(string $ip, ?string $provider = null): ?string {
@@ -32,6 +32,7 @@ class GeoService {
         $countryCode = match ($provider) {
             'ipinfo' => self::getCountryCodeFromIpInfo($ip),
             'ipgeolocation' => self::getCountryCodeFromIpGeolocation($ip),
+            'internetdata' => self::getCountryCodeFromInternetData($ip),
             default => self::getCountryCodeFromIpApi($ip), // 'ip-api' (and the old 'ipapi' alias)
         };
 
@@ -102,6 +103,24 @@ class GeoService {
         }
     }
     
+    /**
+     * Get country code using internetdata.io (a free API key is enough)
+     */
+    protected static function getCountryCodeFromInternetData(string $ip): ?string {
+        $apiKey = config('defender.geo.internetdata_key');
+
+        try {
+            $headers = $apiKey ? ['Authorization' => "Bearer {$apiKey}"] : [];
+            $geo = Http::timeout(3)->withHeaders($headers)->get("https://api.internetdata.io/{$ip}")->json();
+
+            return $geo['location']['country'] ?? null;
+        } catch (\Exception $e) {
+            Log::debug("Laravel Defender: internetdata.io geo lookup failed: " . $e->getMessage());
+
+            return null;
+        }
+    }
+
     /**
      * Try all available providers in sequence until a valid country code is found
      * Useful as a fallback mechanism
