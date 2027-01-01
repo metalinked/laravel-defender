@@ -204,16 +204,17 @@ Off until you list countries:
 ],
 
 'geo' => [
-    'provider'          => env('DEFENDER_GEO_PROVIDER', 'ip-api'), // 'ip-api', 'ipinfo', 'ipgeolocation'
+    'provider'          => env('DEFENDER_GEO_PROVIDER', 'ip-api'), // 'ip-api', 'ipinfo', 'ipgeolocation', 'internetdata'
     'cache_minutes'     => 60,
     'ipinfo_token'      => env('IPINFO_TOKEN'),
     'ipgeolocation_key' => env('IPGEOLOCATION_KEY'),
+    'internetdata_key'  => env('INTERNETDATA_API_KEY'),
 ],
 ```
 
 Visitors whose country can't be determined are let through, so an outage of the geo provider never locks everyone out. This includes private IPs (localhost, LAN), which are never looked up. Failed lookups are cached too, so a provider that is down isn't asked again on every request.
 
-**Geo providers:** [ip-api.com](https://ip-api.com/) (free, no key, default), [ipinfo.io](https://ipinfo.io/) (`IPINFO_TOKEN`), [ipgeolocation.io](https://ipgeolocation.io/) (`IPGEOLOCATION_KEY`).
+**Geo providers:** [ip-api.com](https://ip-api.com/) (free, no key, default), [ipinfo.io](https://ipinfo.io/) (`IPINFO_TOKEN`), [ipgeolocation.io](https://ipgeolocation.io/) (`IPGEOLOCATION_KEY`), [internetdata.io](https://internetdata.io/) (`INTERNETDATA_API_KEY`, a free key is enough).
 
 ---
 
@@ -374,9 +375,10 @@ Checks for a publicly accessible `.env`, `APP_DEBUG` on, permissive CORS, insecu
 | Variable | Description |
 |---|---|
 | `DEFENDER_MODE` | `block` (default) or `monitor` |
-| `DEFENDER_GEO_PROVIDER` | `ip-api`, `ipinfo` or `ipgeolocation` |
+| `DEFENDER_GEO_PROVIDER` | `ip-api`, `ipinfo`, `ipgeolocation` or `internetdata` |
 | `IPINFO_TOKEN` | API token for ipinfo.io |
 | `IPGEOLOCATION_KEY` | API key for ipgeolocation.io |
+| `INTERNETDATA_API_KEY` | API key for internetdata.io |
 | `DEFENDER_ABUSEIPDB_KEY` | API key for AbuseIPDB |
 | `DEFENDER_ALERT_MAIL_TO` | Email address for alerts |
 | `DEFENDER_SLACK_WEBHOOK` | Slack incoming webhook URL |
